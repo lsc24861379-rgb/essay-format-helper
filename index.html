@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Essay Format Helper | APA & MLA</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="A simple web tool to help students check and standardize essay formatting (font, spacing, margins, APA/MLA layout) without using any AI."
+    />
+    <!-- 解析 .docx（读文件用） -->
+    <script src="https://unpkg.com/mammoth/mammoth.browser.min.js"></script>
+    <!-- 生成 .docx（写文件用，使用 UMD 版本） -->
+    <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- 顶部导航 -->
+    <header class="navbar">
+      <div class="container nav-content">
+        <a href="#hero" class="logo" aria-label="Essay Format Helper home">
+          EssayFormatHelper
+        </a>
+        <nav class="nav-links" aria-label="Main">
+          <a href="#upload-section">Upload</a>
+          <a href="#how-it-works">How it works</a>
+          <a href="#about">About</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- 首屏介绍 -->
+    <main>
+      <section id="hero" class="hero">
+        <div class="container hero-content">
+          <div class="hero-text">
+            <h1>Make your essay format professor-approved.</h1>
+            <p>
+              Many students in joint programs or studying abroad lose points
+              because of strict formatting rules: font, spacing, margins, APA/MLA
+              layout, and more. This tool helps you quickly check and standardize
+              basic formatting — without using any AI.
+            </p>
+            <a href="#upload-section" class="btn primary">Start now</a>
+            <p class="hero-note">
+              No AI · No content storage · The file is processed only in your browser.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 上传与设置区 -->
+      <section id="upload-section" class="upload-section">
+        <div class="container">
+          <h2>Upload your essay & set your requirements</h2>
+          <p class="section-subtitle">
+            Currently supports <strong>.docx</strong> files. Font is fixed to
+            <strong>Times New Roman, 12pt</strong> to follow common academic standards.
+          </p>
+
+          <form id="format-form" novalidate>
+            <!-- 文件上传 -->
+            <div class="form-group">
+              <label for="file-input">Essay file (.docx only)</label>
+              <input
+                type="file"
+                id="file-input"
+                accept=".docx"
+                required
+                aria-required="true"
+              />
+              <p class="helper-text">
+                Max file size suggestion: 5 MB. Your file will not be uploaded to any server.
+              </p>
+            </div>
+
+            <!-- 行距选择 -->
+            <div class="form-group">
+              <label for="line-spacing">Line spacing</label>
+              <select id="line-spacing" aria-label="Line spacing">
+                <option value="single">Single</option>
+                <option value="1.15">1.15</option>
+                <option value="1.5">1.5</option>
+                <option value="double" selected>Double (APA/MLA default)</option>
+              </select>
+            </div>
+
+            <!-- 页边距 -->
+            <div class="form-group">
+              <label for="margin">Margins (all sides)</label>
+              <select id="margin" aria-label="Page margins">
+                <option value="0.5">0.5 inch</option>
+                <option value="1" selected>1 inch (APA/MLA default)</option>
+                <option value="1.25">1.25 inch</option>
+              </select>
+            </div>
+
+            <!-- 对齐方式 -->
+            <div class="form-group">
+              <label for="alignment">Main text alignment</label>
+              <select id="alignment" aria-label="Main text alignment">
+                <option value="left" selected>Left (recommended)</option>
+                <option value="center">Center</option>
+                <option value="right">Right</option>
+              </select>
+            </div>
+
+            <!-- 格式模式选择 -->
+            <fieldset class="form-group">
+              <legend>One-click formatting mode (optional)</legend>
+              <div class="format-options">
+                <label class="radio-label">
+                  <input
+                    type="radio"
+                    name="format-mode"
+                    value="none"
+                    checked
+                  />
+                  No automatic formatting, only check against my settings
+                </label>
+                <label class="radio-label">
+                  <input
+                    type="radio"
+                    name="format-mode"
+                    value="apa"
+                  />
+                  APA 7th – one-click layout (font, spacing, margins, basic headings)
+                </label>
+                <label class="radio-label">
+                  <input
+                    type="radio"
+                    name="format-mode"
+                    value="mla"
+                  />
+                  MLA 9th – one-click layout (font, spacing, margins, basic headings)
+                </label>
+              </div>
+            </fieldset>
+
+            <!-- 提交按钮 -->
+            <button type="submit" class="btn primary">
+              Analyze formatting
+            </button>
+          </form>
+
+          <!-- 状态提示 -->
+          <div id="status-message" class="status-message" aria-live="polite"></div>
+
+          <!-- 结果展示 -->
+          <div id="result-panel" class="result-panel hidden">
+            <h3>Formatting result</h3>
+            <p id="file-name"></p>
+            <ul id="issues-list"></ul>
+
+            <div id="download-section" class="download-section hidden">
+              <p>Your formatted file is ready.</p>
+              <button id="download-btn" class="btn secondary">
+                Download formatted .docx
+              </button>
+            </div>
+            <section id="reference-review" class="card hidden">
+             <h3>Reference review (optional)</h3>
+             <p class="section-description"></p>
+              These are the references detected from your essay. You can fix or polish
+              each entry here. The edited version will be used in the exported .docx.
+              If a year is missing, you can type it, or write "no".
+             </p>
+             <div id="reference-list"></div>
+            </section>
+          </div>
+          
+
+      <!-- 工作流程介绍 -->
+      <section id="how-it-works" class="info-section">
+        <div class="container">
+          <h2>How it works (MVP version)</h2>
+          <ol class="info-list">
+            <li>Upload your essay as a <strong>.docx</strong> file.</li>
+            <li>
+              Choose your desired line spacing, margins and main alignment.
+              The tool assumes <strong>Times New Roman, 12pt</strong> as the required font.
+            </li>
+            <li>
+              Optionally choose APA or MLA one-click formatting mode for basic layout:
+              font, spacing, margins and paragraph indentation.
+            </li>
+            <li>
+              See a clear list of formatting notes. In later versions, you can download
+              a fully formatted .docx file.
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- about -->
+      <section id="about" class="info-section alt">
+        <div class="container">
+          <h2>About this tool</h2>
+          <p>
+            This project is built for students in joint programs and Chinese
+            students studying abroad who often lose points because of strict and
+            sometimes confusing formatting rules. The goal of the MVP is simple:
+            provide a clean, focused tool to help check and standardize basic
+            formatting for APA and MLA, without relying on any AI or sending your
+            essay to external servers.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>© 2025 EssayFormatHelper · Student-focused side project.</p>
+      </div>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>
